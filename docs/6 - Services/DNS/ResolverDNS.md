@@ -80,3 +80,33 @@ forward-zone:
 include-toplevel: "/etc/unbound/unbound.conf.d/*.conf"
 ```
 
+Pour tester la configuration: `unbound-checkconf`
+
+## Preuves
+
+
+## Local
+```
+nslookup cheese.com
+Server:         127.0.0.1
+Address:        127.0.0.1#53
+
+Non-authoritative answer:
+Name:   cheese.com
+Address: 195.149.84.43
+Name:   cheese.com
+Address: 2001:67c:38c::2b
+```
+
+### Externe au Serveur
+```
+nslookup cheese.com
+Server:         172.28.34.53
+Address:        172.28.34.53#53
+
+Non-authoritative answer:
+Name:   cheese.com
+Address: 195.149.84.43
+Name:   cheese.com
+Address: 2001:67c:38c::2b
+```
