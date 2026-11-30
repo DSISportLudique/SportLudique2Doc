@@ -28,7 +28,7 @@ Dans Configuration > Routing
 ## Filtrage
 Configuration > Security Policy > Filter - NAT  
 
-### Pass All  
+### Filtre  
 ![](../assets/FW/Filtre.png)
 
 
