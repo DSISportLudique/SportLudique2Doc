@@ -20,5 +20,5 @@ jobs:
         with:
           python-version: 3.x
       - run: echo "cache_id=$(date --utc '+%V')" >> $GITHUB_ENV 
-      - run: pip install mkdocs
+      - run: pip install mkdocs pymdown-extensions
       - run: mkdocs gh-deploy --force
