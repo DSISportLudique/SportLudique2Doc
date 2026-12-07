@@ -8,7 +8,8 @@ apt install rsyslog rsyslog-gnutls
 ```
 
 ## Serveur
-``` /etc/rsyslog.conf
+/etc/rsyslog.conf:  
+```
 #################
 #### MODULES ####
 #################
@@ -92,7 +93,8 @@ global(
 ```
 
 ## Client
-```/etc/rsyslog.conf
+/etc/rsyslog.conf:
+```
 #################
 #### MODULES ####
 #################
