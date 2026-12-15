@@ -8,14 +8,30 @@ apt install rsyslog rsyslog-gnutls
 ```
 
 ## Serveur
-/etc/rsyslog.conf:  
+/etc/rsyslog.conf:
 ```
+# /etc/rsyslog.conf configuration file for rsyslog
+#
+# For more information install rsyslog-doc and see
+# /usr/share/doc/rsyslog-doc/html/configuration/index.html
+
+
 #################
 #### MODULES ####
 #################
 
 module(load="imuxsock") # provides support for local system logging
 module(load="imklog")   # provides kernel logging support
+#module(load="immark")  # provides --MARK-- message capability
+
+# provides UDP syslog reception
+#module(load="imudp")
+#input(type="imudp" port="514")
+
+# provides TCP syslog reception
+#module(load="imtcp")
+#input(type="imtcp" port="514")
+
 
 ###########################
 #### GLOBAL DIRECTIVES ####
@@ -26,7 +42,7 @@ module(load="imklog")   # provides kernel logging support
 #
 $FileOwner root
 $FileGroup adm
-$FileCreateMode 0640
+$FileCreateMode 0644
 $DirCreateMode 0755
 $Umask 0022
 
@@ -38,7 +54,7 @@ $WorkDirectory /var/spool/rsyslog
 #
 # Include all config files in /etc/rsyslog.d/
 #
-$IncludeConfig /etc/rsyslog.d/*.conf
+#$IncludeConfig /etc/rsyslog.d/*.conf
 
 
 ###############
@@ -64,31 +80,56 @@ user.*				-/var/log/user.log
 #
 *.emerg				:omusrmsg:*
 
+
 module(
 	load="imtcp"
 	StreamDriver.Name="gtls"
 	StreamDriver.Mode="1"
-	StreamDriver.Authmode="anon"
+	StreamDriver.Authmode="x509/name"
+	PermittedPeer=["*.blois.sportludique.fr"]
 )
 
 # /var/log/remote/HOSTNAME/PROGRAM.log
 template(name="dynaFileTemp" type="string" string="/var/log/remote/%HOSTNAME:::secpath-replace%/%programname:::secpath-replace%.log")
 
 ruleset(name="rs-from-tcp") {
-    action(
-	type="omfile"
-	dynaFile="dynaFileTemp"
-    )
+	action(
+		type="omfile" 
+		dynaFile="dynaFileTemp"
+	)
+
+	action(
+		type="omfwd"
+		protocol="tcp"
+		target="127.0.0.1"
+		port="6969"
+
+		TCP_Framing="octet-counted"
+		queue.type="linkedList"
+		queue.size="200000"
+		queue.filename="remoteq"
+	)
 }
 
-input(type="imtcp" port="514" ruleset="rs-from-tcp")
+input(type="imtcp" port="5514" ruleset="rs-from-tcp")
+
+*.* action(
+	type="omfwd"
+	protocol="tcp"
+	target="127.0.0.1"
+	port="6969"
+	TCP_Framing="octet-counted"
+	queue.type="linkedList"
+	queue.filename="mainq"
+
+)
 
 # SSL
 global(
 	DefaultNetstreamDriver="gtls"
 	DefaultNetstreamDriverCAFile="/usr/share/ca-certificates/sportludique-root.crt.pem"
 	DefaultNetstreamDriverCertFile="/etc/ssl/certs/fullchain.pem"
-	DefaultNetstreamDriverKeyFile="/etc/ssl/private/BLO-LOG.key"
+	DefaultNetstreamDriverKeyFile="/etc/rsyslog.d/BLO-LOG.key"
 )
 ```
 
@@ -154,7 +195,11 @@ user.*				-/var/log/user.log
 #### SEND ####
 ##############
 
-global(DefaultNetstreamDriverCAFile="/usr/share/ca-certificates/sportludique-root.crt.pem")
+global(
+    DefaultNetstreamDriverCAFile="/usr/share/ca-certificates/sportludique-root.crt.pem"
+    DefaultNetstreamDriverCertFile="/chemin/vers/cert.pem"
+    DefaultNetstreamDriverKeyFile="/chemin/vers/key.key"
+)
 
 action(
 	type="omfwd"
@@ -162,6 +207,8 @@ action(
 	target="log.blois.sportludique.fr"
 	port="514"
 	queue.type="linkedList"
+    TCP_Framing="octet-counted"
+
 	StreamDriver="gtls"
 	StreamDriverMode="1"
 	StreamDriverAuthMode="anon"
