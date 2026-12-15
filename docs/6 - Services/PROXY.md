@@ -221,6 +221,8 @@ storyboard = '/etc/e2guardian/examplef1.story'   # comment out for production
 
 .Define LISTDIR </etc/e2guardian/lists/group1>  # comment out for production
 
+sslmitm = on
+
 mitmcheckcert = on
 
 sitelist = 'name=nocheckcert,path=__LISTDIR__/nocheckcertsitelist'
